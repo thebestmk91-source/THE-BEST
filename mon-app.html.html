@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plateforme de Gestion Académique 2026</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+        }
+
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        h3 {
+            margin-top: 20px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            margin: 5px 0;
+        }
+
+        button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .icon {
+            display: inline-block;
+            margin-top: 10px;
+            cursor: pointer;
+            color: #4CAF50;
+        }
+
+        .icon:hover {
+            color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Plateforme de Gestion Académique</h1>
+</header>
+
+<main>
+    <!-- Login Section -->
+    <div id="login">
+        <h2>Se Connecter</h2>
+        <form id="login-form">
+            <label for="email">Email :</label>
+            <input type="email" id="email" required>
+            <label for="password">Mot de passe :</label>
+            <input type="password" id="password" required>
+            <button type="submit">Se Connecter</button>
+        </form>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard" style="display:none;">
+        <h2>Bienvenue</h2>
+        <h3>P promotions</h3>
+        <ul id="promotion-list"></ul>
+        <button onclick="openModal('addPromotionModal')">Ajouter Promotion</button>
+    </div>
+
+    <!-- Faculty Section -->
+    <div id="faculty-section" style="display:none;">
+        <h3>Facultés</h3>
+        <ul id="faculty-list"></ul>
+        <button onclick="openModal('addFacultyModal')">Ajouter Faculté</button>
+        <button onclick="goBack('dashboard')">Retour</button>
+    </div>
+
+    <!-- Field Section -->
+    <div id="field-section" style="display:none;">
+        <h3>Filières</h3>
+        <ul id="field-list"></ul>
+        <button onclick="openModal('addFieldModal')">Ajouter Filière</button>
+        <button onclick="goBack('faculty-section')">Retour</button>
+    </div>
+
+    <!-- Course Section -->
+    <div id="course-section" style="display:none;">
+        <h3>Cours</h3>
+        <ul id="course-list"></ul>
+        <button onclick="openModal('addCourseModal')">Ajouter Cours</button>
+        <button onclick="goBack('field-section')">Retour</button>
+    </div>
+
+    <!-- Student Section -->
+    <div id="student-section" style="display:none;">
+        <h3>Étudiants</h3>
+        <ul id="student-list"></ul>
+        <button onclick="openModal('addStudentModal')">Ajouter Étudiant</button>
+        <button onclick="goBack('course-section')">Retour</button>
+    </div>
+
+    <!-- Grades Section -->
+    <div id="grades-section" style="display:none;">
+        <h3>Cotes pour le Cours</h3>
+        <ul id="grades-list"></ul>
+        <button onclick="goBack('course-section')">Retour</button>
+    </div>
+
+    <!-- Modals for Adding Items -->
+    <div id="addPromotionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addPromotionModal')">&times;</span>
+            <h2>Ajouter Promotion</h2>
+            <input type="text" id="newPromotionName" placeholder="Nom de Promotion">
+            <button id="addPromotionBtn">Ajouter</button>
+        </div>
+    </div>
+
+    <div id="addFacultyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addFacultyModal')">&times;</span>
+            <h2>Ajouter Faculté</h2>
+            <input type="text" id="newFacultyName" placeholder="Nom de Faculté">
+            <button id="addFacultyBtn">Ajouter</button>
+        </div>
+    </div>
+
+    <div id="addFieldModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addFieldModal')">&times;</span>
+            <h2>Ajouter Filière</h2>
+            <input type="text" id="newFieldName" placeholder="Nom de Filière">
+            <button id="addFieldBtn">Ajouter</button>
+        </div>
+    </div>
+
+    <div id="addCourseModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addCourseModal')">&times;</span>
+            <h2>Ajouter Cours</h2>
+            <input type="text" id="newCourseName" placeholder="Nom de Cours">
+            <button id="addCourseBtn">Ajouter</button>
+        </div>
+    </div>
+
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addStudentModal')">&times;</span>
+            <h2>Ajouter Étudiant</h2>
+            <input type="text" id="newStudentName" placeholder="Nom de Étudiant">
+            <button id="addStudentBtn">Ajouter</button>
+        </div>
+    </div>
+
+    <div id="addGradesModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addGradesModal')">&times;</span>
+            <h2>Ajouter Cotes pour Étudiant</h2>
+            <input type="text" id="studentName" placeholder="Nom de Étudiant" readonly>
+            <input type="number" id="presence" placeholder="Présence" min="0">
+            <input type="number" id="td" placeholder="TD" min="0">
+            <input type="number" id="tp" placeholder="TP" min="0">
+            <input type="number" id="interro" placeholder="Interro" min="0">
+            <input type="text" id="total" placeholder="Total" readonly>
+            <button id="addGradesBtn">Ajouter Cotes</button>
+            <div class="icon" onclick="viewGrades()">👁️ Voir la liste des étudiants</div>
+        </div>
+    </div>
+
+    <div id="viewGradesModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('viewGradesModal')">&times;</span>
+            <h2>Liste des Étudiants et leurs Cotes</h2>
+            <table id="gradesTable">
+                <thead>
+                    <tr>
+                        <th>Nom de l'Étudiant</th>
+                        <th>Présence</th>
+                        <th>TD</th>
+                        <th>TP</th>
+                        <th>Interro</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="gradesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2026 Gestion Académique. Tous droits réservés.</p>
+</footer>
+
+<script>
+    const data = {
+        promotions: ["bac1", "bac2", "bac3", "L1", "L2"],
+        faculties: [],
+        fields: [],
+        courses: [],
+        students: [],
+        grades: {} // Object to store grades for each course
+    };
+
+    // Login function
+    document.getElementById('login-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        loadDashboard();
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+    });
+
+    // Load dashboard promotions
+    function loadDashboard() {
+        populateList("promotion-list", data.promotions, loadFaculties);
+    }
+
+    // Populate list helper function
+    function populateList(listId, items, clickHandler) {
+        const listElement = document.getElementById(listId);
+        listElement.innerHTML = "";
+        items.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item + " ";
+            li.onclick = () => clickHandler(item);
+            const removeBtn = document.createElement('button');
+            removeBtn.textContent = "Retirer";
+            removeBtn.onclick = (e) => {
+                e.stopPropagation();
+                removeItem(listId, item);
+            };
+            li.appendChild(removeBtn);
+            listElement.appendChild(li);
+        });
+    }
+
+    // Remove item function
+    function removeItem(listId, item) {
+        switch (listId) {
+            case "promotion-list":
+                const promoIndex = data.promotions.indexOf(item);
+                if (promoIndex > -1) {
+                    data.promotions.splice(promoIndex, 1);
+                }
+                loadDashboard();
+                break;
+            case "faculty-list":
+                const facultyIndex = data.faculties.indexOf(item);
+                if (facultyIndex > -1) {
+                    data.faculties.splice(facultyIndex, 1);
+                }
+                populateList("faculty-list", data.faculties, loadFields);
+                break;
+            case "field-list":
+                const fieldIndex = data.fields.indexOf(item);
+                if (fieldIndex > -1) {
+                    data.fields.splice(fieldIndex, 1);
+                }
+                populateList("field-list", data.fields, loadCourses);
+                break;
+            case "course-list":
+                const courseIndex = data.courses.indexOf(item);
+                if (courseIndex > -1) {
+                    data.courses.splice(courseIndex, 1);
+                }
+                populateList("course-list", data.courses, loadStudents);
+                break;
+            case "student-list":
+                const studentIndex = data.students.findIndex(s => s.name === item);
+                if (studentIndex > -1) {
+                    data.students.splice(studentIndex, 1);
+                }
+                populateList("student-list", data.students.map(s => s.name), null);
+                break;
+        }
+    }
+
+    // Load faculties based on the selected promotion
+    function loadFaculties(promotion) {
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('faculty-section').style.display = 'block';
+        populateList("faculty-list", data.faculties, loadFields);
+    }
+
+    // Load fields based on the selected faculty
+    function loadFields(faculty) {
+        document.getElementById('faculty-section').style.display = 'none';
+        document.getElementById('field-section').style.display = 'block';
+        populateList("field-list", data.fields, loadCourses);
+    }
+
+    // Load courses based on the selected field
+    function loadCourses(field) {
+        document.getElementById('field-section').style.display = 'none';
+        document.getElementById('course-section').style.display = 'block';
+        populateList("course-list", data.courses, loadStudents);
+    }
+
+    // Load students based on the selected course
+    function loadStudents(course) {
+        document.getElementById('course-section').style.display = 'none';
+        document.getElementById('student-section').style.display = 'block';
+        populateList("student-list", data.students.map(s => s.name), null);
+    }
+
+    // Add promotion functionality
+    document.getElementById('addPromotionBtn').onclick = () => {
+        const newPromotion = document.getElementById('newPromotionName').value;
+        data.promotions.push(newPromotion);
+        document.getElementById('newPromotionName').value = '';
+        closeModal('addPromotionModal');
+        loadDashboard();
+    };
+
+    // Add faculty functionality
+    document.getElementById('addFacultyBtn').onclick = () => {
+        const newFaculty = document.getElementById('newFacultyName').value;
+        data.faculties.push(newFaculty);
+        document.getElementById('newFacultyName').value = '';
+        closeModal('addFacultyModal');
+        populateList("faculty-list", data.faculties, loadFields);
+    };
+
+    // Add field functionality
+    document.getElementById('addFieldBtn').onclick = () => {
+        const newField = document.getElementById('newFieldName').value;
+        data.fields.push(newField);
+        document.getElementById('newFieldName').value = '';
+        closeModal('addFieldModal');
+        populateList("field-list", data.fields, loadCourses);
+    };
+
+    // Add course functionality
+    document.getElementById('addCourseBtn').onclick = () => {
+        const newCourse = document.getElementById('newCourseName').value;
+        data.courses.push(newCourse);
+        document.getElementById('newCourseName').value = '';
+        closeModal('addCourseModal');
+        populateList("course-list", data.courses, loadStudents);
+    };
+
+    // Add student functionality
+    document.getElementById('addStudentBtn').onclick = () => {
+        const newStudent = document.getElementById('newStudentName').value;
+        data.students.push({ name: newStudent });
+        document.getElementById('newStudentName').value = '';
+        closeModal('addStudentModal');
+        openGradesModal(newStudent);
+    };
+
+    // Open grades modal function
+    function openGradesModal(studentName) {
+        document.getElementById('studentName').value = studentName;
+        document.getElementById('addGradesModal').style.display = "block";
+    }
+
+    // Calculate total and add grades functionality
+    document.getElementById('addGradesBtn').onclick = () => {
+        const studentName = document.getElementById('studentName').value;
+        const presence = parseInt(document.getElementById('presence').value) || 0;
+        const td = parseInt(document.getElementById('td').value) || 0;
+        const tp = parseInt(document.getElementById('tp').value) || 0;
+        const interro = parseInt(document.getElementById('interro').value) || 0;
+        const total = presence + td + tp + interro;
+
+        const course = data.courses[data.courses.length - 1]; // Assign the grades to the last added course
+        if (!data.grades[course]) {
+            data.grades[course] = {};
+        }
+
+        data.grades[course][studentName] = { presence, td, tp, interro, total };
+
+        // Clear inputs
+        document.getElementById('presence').value = '';
+        document.getElementById('td').value = '';
+        document.getElementById('tp').value = '';
+        document.getElementById('interro').value = '';
+        document.getElementById('total').value = total; // Display the total
+
+        closeModal('addGradesModal');
+        showGrades();
+    };
+
+    // Show grades in a new modal
+    function showGrades() {
+        const course = data.courses[data.courses.length - 1];
+        const tbody = document.getElementById('gradesTableBody');
+        tbody.innerHTML = ""; // Clear previous data
+
+        for (const student of data.students) {
+            const grades = data.grades[course]?.[student.name] || {};
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${student.name}</td>
+                <td>${grades.presence || 0}</td>
+                <td>${grades.td || 0}</td>
+                <td>${grades.tp || 0}</td>
+                <td>${grades.interro || 0}</td>
+                <td>${grades.total || 0}</td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        openModal('viewGradesModal');
+    }
+
+    // View grades icon functionality
+    function viewGrades() {
+        showGrades();
+    }
+
+    // Navigation back function
+    function goBack(section) {
+        const sections = ['dashboard', 'faculty-section', 'field-section', 'course-section', 'student-section', 'grades-section'];
+        sections.forEach(s => document.getElementById(s).style.display = 'none');
+        document.getElementById(section).style.display = 'block';
+    }
+
+    // Open modal function
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = "block";
+    }
+
+    // Close modal function
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
+    }
+</script>
+
+</body>
+</html>
